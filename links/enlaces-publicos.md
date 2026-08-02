@@ -12,4 +12,6 @@ https://airtable.com/appQKBvzQqr3UH0Qa/shrFqGnRgOrsqCgLj
 
 La vista expone únicamente campos operativos seleccionados y no permite editar la base.
 
+## Video demostrativo:
 
+https://drive.google.com/file/d/1x-6DFWVocF66qhhcEANR4rLMW38dc2Zd/view?usp=sharing

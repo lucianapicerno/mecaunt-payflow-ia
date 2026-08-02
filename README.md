@@ -32,7 +32,7 @@ El flujo reemplaza un proceso manual de lectura, transcripción y aprobación de
 
 - **Dashboard público de KPI:** https://airtable.com/appQKBvzQqr3UH0Qa/shrUvjQ3a1pPgy05C
 - **Vista pública de solicitudes:** https://airtable.com/appQKBvzQqr3UH0Qa/shrFqGnRgOrsqCgLj
-- **Video demostrativo:** pendiente de pegar el enlace público después de grabar la demo de 3 minutos.
+- **Video demostrativo:** https://drive.google.com/file/d/1x-6DFWVocF66qhhcEANR4rLMW38dc2Zd/view?usp=sharing
 
 ## Entregables
 
