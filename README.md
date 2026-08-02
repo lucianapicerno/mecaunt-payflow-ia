@@ -41,7 +41,6 @@ El flujo reemplaza un proceso manual de lectura, transcripción y aprobación de
 - `workflow/mecaunt-payflow-final-sanitizado.json`: respaldo técnico sin credenciales ni identificadores privados.
 - `tests/resultados-pruebas.md`: matriz de pruebas funcionales y caminos infelices.
 - `evidencias/`: capturas seleccionadas del flujo, HITL, salida y dashboard.
-- `video/guion-demo-3-min.md`: guion listo para grabar el video obligatorio.
 
 ## Seguridad
 
