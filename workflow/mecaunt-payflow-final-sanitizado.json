@@ -1,0 +1,2437 @@
+{
+  "name": "Mecaunt PayFlow IA - FINAL (sanitizado)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "q": "label:\"Solicitudes de pago\"",
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "id": "093682ae-a3ac-4674-aea0-ab938f761732",
+      "name": "01 - Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "source_message_id",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "a2",
+              "name": "thread_id",
+              "type": "string",
+              "value": "={{ $json.threadId }}"
+            },
+            {
+              "id": "a3",
+              "name": "sender_email",
+              "type": "string",
+              "value": "={{ ($json.from.value[0].address || '').trim().toLowerCase() }}"
+            },
+            {
+              "id": "a4",
+              "name": "subject",
+              "type": "string",
+              "value": "={{ $json.subject }}"
+            },
+            {
+              "id": "a5",
+              "name": "message_body",
+              "type": "string",
+              "value": "={{ $json.text }}"
+            },
+            {
+              "id": "a6",
+              "name": "received_at",
+              "type": "string",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "528b4a38-5a82-4423-a449-5174b38d0805",
+      "name": "02 - Set - Normalizar",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_SOLICITUDES",
+          "mode": "list",
+          "cachedResultName": "SolicitudesPago"
+        },
+        "filterByFormula": "={{ \"{Message ID}='\" + $('02 - Set - Normalizar').item.json.source_message_id + \"'\" }}",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "id": "fb6f28f4-e1b3-4978-b7f2-5fdfb786d4ed",
+      "name": "03 - Airtable - Buscar Message ID",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        448,
+        800
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1",
+              "name": "ejecucion_id",
+              "type": "string",
+              "value": "={{ $execution.id }}-err-{{ $now.toMillis() }}"
+            },
+            {
+              "id": "e2",
+              "name": "error_node",
+              "type": "string",
+              "value": "={{ ($json[\"error\"] && $json[\"error\"].node ? $json[\"error\"].node.name : ($json[\"error\"] && $json[\"error\"].name ? $json[\"error\"].name : \"desconocido\")) }}"
+            },
+            {
+              "id": "e3",
+              "name": "error_message",
+              "type": "string",
+              "value": "={{ ($json[\"error\"] && $json[\"error\"].message ? $json[\"error\"].message : \"Error desconocido\") }}"
+            },
+            {
+              "id": "e4",
+              "name": "started_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "e5",
+              "name": "finished_at",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a3f21fab-3989-459c-9749-6769bf0c0c95",
+      "name": "19 - Set - Normalizar error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        4480,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "87d76163-2c88-495c-9aa7-357ccfa90ed0",
+      "name": "04 - IF - Duplicado",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        672,
+        720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "search",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_EMPRESAS",
+          "mode": "list",
+          "cachedResultName": "Empresas"
+        },
+        "filterByFormula": "={{ \"AND({Email del cliente}='\" + $('02 - Set - Normalizar').item.json.sender_email + \"', {Estado}='Activa')\" }}",
+        "returnAll": false,
+        "limit": 1,
+        "options": {}
+      },
+      "id": "8d2b20cf-9270-4534-b20f-736b8b2bb820",
+      "name": "05 - Airtable - Buscar Empresa",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        896,
+        720
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3949b386-67be-4d2c-a7f2-3a0ab99a8d17",
+      "name": "06 - IF - Empresa encontrada",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1120,
+        656
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4o-mini",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Extraé la solicitud de pago del siguiente correo.\n\nAsunto: {{ $('02 - Set - Normalizar').item.json.subject }}\nCuerpo:\n{{ $('02 - Set - Normalizar').item.json.message_body }}\n\nFecha actual: {{ $now.toISO() }}\nEmpresa: {{ $('05 - Airtable - Buscar Empresa').item.json.fields.Nombre }}\nEmpresa ID: {{ $('05 - Airtable - Buscar Empresa').item.json.id }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "instructions": "Sos un asistente contable que extrae datos estructurados de solicitudes de pago. No inventar datos. Importes como números. Confianza entre 0 y 1. Moneda UYU o USD. periodo YYYY-MM, fecha_vencimiento YYYY-MM-DD. Si falta información obligatoria requires_human_review=true y listala en missing_fields. Devolvé solo JSON válido según el esquema.",
+          "maxTokens": 2000,
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema",
+              "name": "solicitud_pago",
+              "schema": "{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"periodo\":{\"type\":\"string\"},\"resumen\":{\"type\":\"string\"},\"confianza\":{\"type\":\"number\"},\"requires_human_review\":{\"type\":\"boolean\"},\"missing_fields\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"concepto\":{\"type\":\"string\"},\"importe\":{\"type\":\"number\"},\"moneda\":{\"type\":\"string\"},\"fecha_vencimiento\":{\"type\":\"string\"},\"referencia\":{\"type\":\"string\"},\"observaciones\":{\"type\":\"string\"}},\"required\":[\"concepto\",\"importe\",\"moneda\",\"fecha_vencimiento\",\"referencia\",\"observaciones\"]}}},\"required\":[\"periodo\",\"resumen\",\"confianza\",\"requires_human_review\",\"missing_fields\",\"items\"]}",
+              "strict": true
+            }
+          },
+          "temperature": 0
+        }
+      },
+      "id": "8f6e4529-2c0b-4f04-ac76-6c4414791951",
+      "name": "07 - OpenAI - Extraer",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1296,
+        576
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const j = $input.first().json;\nlet raw = j;\nif (j && j.output && j.output[0] && j.output[0].content && j.output[0].content[0]) {\n  raw = j.output[0].content[0].text;\n} else if (j && j.message && j.message.content !== undefined) {\n  raw = j.message.content;\n}\nconst data = (typeof raw === \"string\") ? JSON.parse(raw) : raw;\nconst items = Array.isArray(data.items) ? data.items : [];\nconst monedas = [\"UYU\", \"USD\"];\nconst missing = Array.isArray(data.missing_fields) ? data.missing_fields.slice() : [];\nif (!data.periodo) missing.push(\"periodo\");\nif (items.length < 1) missing.push(\"items\");\nfor (let i = 0; i < items.length; i++) {\n  const it = items[i] || {};\n  if (!it.concepto) missing.push(\"concepto[\" + i + \"]\");\n  if (typeof it.importe !== \"number\" || it.importe < 0) missing.push(\"importe[\" + i + \"]\");\n  if (monedas.indexOf(it.moneda) === -1) missing.push(\"moneda[\" + i + \"]\");\n  if (!it.fecha_vencimiento) missing.push(\"fecha_vencimiento[\" + i + \"]\");\n}\nconst is_valid = missing.length === 0;\nreturn [{ json: { periodo: data.periodo, resumen: data.resumen, confianza: data.confianza, items, missing_fields: missing, is_valid } }];"
+      },
+      "id": "ffd92e99-348d-48d9-baa7-0c56074582c0",
+      "name": "08 - Code - Validar items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1568,
+        576
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8e829234-2fac-4056-b93a-5710bc0e5825",
+      "name": "09 - IF - Datos completos",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1792,
+        512
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_SOLICITUDES",
+          "mode": "list",
+          "cachedResultName": "SolicitudesPago"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Solicitud ID": "={{ $execution.id }}-{{ $now.toMillis() }}",
+            "Empresa": "={{ [ $('05 - Airtable - Buscar Empresa').item.json.id ] }}",
+            "Message ID": "={{ $('02 - Set - Normalizar').item.json.source_message_id }}",
+            "Thread ID": "={{ $('02 - Set - Normalizar').item.json.thread_id }}",
+            "Remitente": "={{ $('02 - Set - Normalizar').item.json.sender_email }}",
+            "Asunto original": "={{ $('02 - Set - Normalizar').item.json.subject }}",
+            "Contenido original": "={{ $('02 - Set - Normalizar').item.json.message_body }}",
+            "Resumen IA": "={{ $json.resumen }}",
+            "Confianza IA": "={{ $json.confianza }}",
+            "Estado": "Procesada por IA",
+            "Fecha recibida": "={{ $('02 - Set - Normalizar').item.json.received_at }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Solicitud ID",
+              "displayName": "Solicitud ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Message ID",
+              "displayName": "Message ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread ID",
+              "displayName": "Thread ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remitente",
+              "displayName": "Remitente",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Asunto original",
+              "displayName": "Asunto original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Contenido original",
+              "displayName": "Contenido original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen IA",
+              "displayName": "Resumen IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confianza IA",
+              "displayName": "Confianza IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Procesando IA",
+                  "value": "Procesando IA"
+                },
+                {
+                  "name": "Procesada por IA",
+                  "value": "Procesada por IA"
+                },
+                {
+                  "name": "Esperando aprobación",
+                  "value": "Esperando aprobación"
+                },
+                {
+                  "name": "Aprobada por humano",
+                  "value": "Aprobada por humano"
+                },
+                {
+                  "name": "Rechazada por humano",
+                  "value": "Rechazada por humano"
+                },
+                {
+                  "name": "Requiere datos",
+                  "value": "Requiere datos"
+                },
+                {
+                  "name": "Enviada al cliente",
+                  "value": "Enviada al cliente"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Requiere revisión humana",
+              "displayName": "Requiere revisión humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datos faltantes",
+              "displayName": "Datos faltantes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha recibida",
+              "displayName": "Fecha recibida",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha aprobada",
+              "displayName": "Fecha aprobada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha enviada",
+              "displayName": "Fecha enviada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aprobado por",
+              "displayName": "Aprobado por",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Último error",
+              "displayName": "Último error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ItemsPago",
+              "displayName": "ItemsPago",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aprobaciones",
+              "displayName": "Aprobaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Ejecuciones",
+              "displayName": "Ejecuciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "a740b1f9-6756-42e9-a5b7-0aa14165425e",
+      "name": "10 - Airtable - Crear Solicitud",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2016,
+        512
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "solicitud_record_id",
+              "type": "string",
+              "value": "={{ $json.id }}"
+            },
+            {
+              "id": "p2",
+              "name": "items",
+              "type": "array",
+              "value": "={{ $('08 - Code - Validar items').item.json.items }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a81708f8-df99-43e2-90e3-0e97aafbf066",
+      "name": "10b - Set - Preparar items",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2240,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "efd25840-0cc8-4875-b0bb-97f2fe09fdeb",
+      "name": "11 - Split Out - Items",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        2464,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_ITEMS",
+          "mode": "list",
+          "cachedResultName": "ItemsPago"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Item ID": "={{ $execution.id }}-item-{{ $itemIndex }}",
+            "Solicitud": "={{ [ $json.solicitud_record_id ] }}",
+            "Concepto": "={{ $json.concepto }}",
+            "Importe": "={{ $json.importe }}",
+            "Moneda": "={{ $json.moneda }}",
+            "Fecha de vencimiento": "={{ $json.fecha_vencimiento }}",
+            "Referencia": "={{ $json.referencia }}",
+            "Observaciones": "={{ $json.observaciones }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Item ID",
+              "displayName": "Item ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Solicitud",
+              "displayName": "Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Concepto",
+              "displayName": "Concepto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "IVA",
+                  "value": "IVA"
+                },
+                {
+                  "name": "IRAE",
+                  "value": "IRAE"
+                },
+                {
+                  "name": "IRPF",
+                  "value": "IRPF"
+                },
+                {
+                  "name": "BPS",
+                  "value": "BPS"
+                },
+                {
+                  "name": "ICOSA",
+                  "value": "ICOSA"
+                },
+                {
+                  "name": "PAT",
+                  "value": "PAT"
+                },
+                {
+                  "name": "IVA MIN",
+                  "value": "IVA MIN"
+                },
+                {
+                  "name": "RETENCIONES",
+                  "value": "RETENCIONES"
+                },
+                {
+                  "name": "SERVICIOS PERSONALES",
+                  "value": "SERVICIOS PERSONALES"
+                },
+                {
+                  "name": "OTRO",
+                  "value": "OTRO"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Importe",
+              "displayName": "Importe",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Moneda",
+              "displayName": "Moneda",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "UYU",
+                  "value": "UYU"
+                },
+                {
+                  "name": "USD",
+                  "value": "USD"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de vencimiento",
+              "displayName": "Fecha de vencimiento",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Referencia",
+              "displayName": "Referencia",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Observaciones",
+              "displayName": "Observaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "f74dfd3b-98a6-4001-83ed-d679c1ce2490",
+      "name": "12 - Airtable - Crear ItemsPago",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2688,
+        432
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_APROBACIONES",
+          "mode": "list",
+          "cachedResultName": "Aprobaciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Aprobación ID": "={{ $execution.id }}-aprob",
+            "Solicitud": "={{ [ $('10 - Airtable - Crear Solicitud').item.json.id ] }}",
+            "Responsable": "={{ $('05 - Airtable - Buscar Empresa').item.json.fields['Responsable interno'] }}",
+            "Decisión": "Pendiente",
+            "Fecha de solicitud": "={{ $now.toISO() }}",
+            "Token de aprobación": "={{ $execution.id }}-{{ $now.toMillis() }}-tok",
+            "Token utilizado": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Aprobación ID",
+              "displayName": "Aprobación ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Solicitud",
+              "displayName": "Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responsable",
+              "displayName": "Responsable",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Decisión",
+              "displayName": "Decisión",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Aprobar",
+                  "value": "Aprobar"
+                },
+                {
+                  "name": "Rechazar",
+                  "value": "Rechazar"
+                },
+                {
+                  "name": "Corregir",
+                  "value": "Corregir"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Comentario",
+              "displayName": "Comentario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de solicitud",
+              "displayName": "Fecha de solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de decisión",
+              "displayName": "Fecha de decisión",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token de aprobación",
+              "displayName": "Token de aprobación",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token utilizado",
+              "displayName": "Token utilizado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "5cdc6a9b-643f-4da2-8dba-7e6f009e6afb",
+      "name": "13 - Airtable - Crear Aprobación",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        2912,
+        368
+      ],
+      "executeOnce": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "sendTo": "={{ $('05 - Airtable - Buscar Empresa').item.json.fields['Responsable interno'] }}",
+        "subject": "=Aprobación requerida - {{ $('05 - Airtable - Buscar Empresa').item.json.fields.Nombre }} - {{ $('08 - Code - Validar items').item.json.periodo }}",
+        "message": "=Solicitud de pago pendiente de aprobación.\n\nEmpresa: {{ $('05 - Airtable - Buscar Empresa').item.json.fields.Nombre }}\nPeríodo: {{ $('08 - Code - Validar items').item.json.periodo }}\n\nConceptos:\n{{ $('08 - Code - Validar items').item.json.items.map(i => '- ' + i.concepto + ': ' + i.importe + ' ' + i.moneda + ' (vence ' + i.fecha_vencimiento + ')').join('\\n') }}\n\nTotal: {{ $('08 - Code - Validar items').item.json.items.reduce((a, i) => a + i.importe, 0) }}\n\nResumen IA:\n{{ $('08 - Code - Validar items').item.json.resumen }}",
+        "responseType": "customForm",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Decisión",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Aprobar"
+                  },
+                  {
+                    "option": "Rechazar"
+                  },
+                  {
+                    "option": "Corregir"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 2,
+              "resumeUnit": "days"
+            }
+          }
+        }
+      },
+      "id": "197619fb-70f3-49c4-adeb-af48e8e2aa3b",
+      "name": "14 - Gmail - Send and Wait",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3136,
+        288
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst data = input.data ?? input;\n\nconst rawDecision =\n  data[\"Decisión\"] ??\n  data.decision ??\n  input[\"Decisión\"] ??\n  input.decision;\n\nif (typeof rawDecision !== \"string\" || !rawDecision.trim()) {\n  throw new Error(\"No se recibió una decisión humana.\");\n}\n\nconst receivedDecision = rawDecision.trim().toLowerCase();\n\nconst validDecisions = {\n  aprobar: \"Aprobar\",\n  rechazar: \"Rechazar\",\n  corregir: \"Corregir\",\n};\n\nconst decision = validDecisions[receivedDecision];\n\nif (!decision) {\n  throw new Error(\n    `Decisión humana inválida: ${rawDecision}`\n  );\n}\n\nconst states = {\n  Aprobar: \"Enviada al cliente\",\n  Rechazar: \"Rechazada por humano\",\n  Corregir: \"Requiere datos\",\n};\n\nreturn [\n  {\n    json: {\n      decision,\n      estado_final: states[decision],\n      aprobado: decision === \"Aprobar\",\n    },\n  },\n];"
+      },
+      "id": "4b5ef9b3-49a4-4066-8e89-e607138bfaa2",
+      "name": "15 - Code - Interpretar decisión",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        224
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ap",
+              "leftValue": "={{ $('15 - Code - Interpretar decisión').item.json.aprobado }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d0cc2de6-019d-4fa7-88b1-ada10c28cecb",
+      "name": "16 - IF - Aprobada",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3712,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('05 - Airtable - Buscar Empresa').item.json.fields['Email del cliente'] }}",
+        "subject": "=Aviso de pago - {{ $('08 - Code - Validar items').item.json.periodo }}",
+        "message": "=Estimados,<br><br>Detalle de la solicitud de pago del período {{ $('08 - Code - Validar items').item.json.periodo }}:<br><br>{{ $('08 - Code - Validar items').item.json.items.map(i => i.concepto + ': ' + i.importe + ' ' + i.moneda + ' (vence ' + i.fecha_vencimiento + ')').join('<br>') }}<br><br>Total: {{ $('08 - Code - Validar items').item.json.items.reduce((a, i) => a + i.importe, 0) }}<br><br>Saludos.",
+        "options": {}
+      },
+      "id": "56f6197b-e0f3-4a8d-8c56-86f18a081907",
+      "name": "17 - Gmail - Aviso al cliente",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        3904,
+        64
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_SOLICITUDES",
+          "mode": "list",
+          "cachedResultName": "SolicitudesPago"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('10 - Airtable - Crear Solicitud').item.json.id }}",
+            "Estado": "={{ $('15 - Code - Interpretar decisión').item.json.estado_final }}",
+            "Fecha aprobada": "={{ $('15 - Code - Interpretar decisión').item.json.aprobado ? $now.toISO() : null }}",
+            "Aprobado por": "={{ $('15 - Code - Interpretar decisión').item.json.aprobado\n  ? $('05 - Airtable - Buscar Empresa').item.json.fields['Responsable interno']\n  : null }}",
+            "Requiere revisión humana": "={{ $('15 - Code - Interpretar decisión').item.json.decision === 'Corregir' }}",
+            "Fecha enviada": "={{ $('15 - Code - Interpretar decisión').item.json.aprobado ? $now.toISO() : null }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true
+            },
+            {
+              "id": "Solicitud ID",
+              "displayName": "Solicitud ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Empresa",
+              "displayName": "Empresa",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Message ID",
+              "displayName": "Message ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Thread ID",
+              "displayName": "Thread ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Remitente",
+              "displayName": "Remitente",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Asunto original",
+              "displayName": "Asunto original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Contenido original",
+              "displayName": "Contenido original",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen IA",
+              "displayName": "Resumen IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Confianza IA",
+              "displayName": "Confianza IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Procesando IA",
+                  "value": "Procesando IA"
+                },
+                {
+                  "name": "Procesada por IA",
+                  "value": "Procesada por IA"
+                },
+                {
+                  "name": "Esperando aprobación",
+                  "value": "Esperando aprobación"
+                },
+                {
+                  "name": "Aprobada por humano",
+                  "value": "Aprobada por humano"
+                },
+                {
+                  "name": "Rechazada por humano",
+                  "value": "Rechazada por humano"
+                },
+                {
+                  "name": "Requiere datos",
+                  "value": "Requiere datos"
+                },
+                {
+                  "name": "Enviada al cliente",
+                  "value": "Enviada al cliente"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Requiere revisión humana",
+              "displayName": "Requiere revisión humana",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Datos faltantes",
+              "displayName": "Datos faltantes",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha recibida",
+              "displayName": "Fecha recibida",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha aprobada",
+              "displayName": "Fecha aprobada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha enviada",
+              "displayName": "Fecha enviada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aprobado por",
+              "displayName": "Aprobado por",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Último error",
+              "displayName": "Último error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "ItemsPago",
+              "displayName": "ItemsPago",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Aprobaciones",
+              "displayName": "Aprobaciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Ejecuciones",
+              "displayName": "Ejecuciones",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "4c5eab97-68ea-4fb7-98db-70ed26dc065c",
+      "name": "18 - Airtable - Actualizar Solicitud",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        4144,
+        224
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_EJECUCIONES",
+          "mode": "list",
+          "cachedResultName": "Ejecuciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ejecución ID": "={{ $execution.id }}-ok",
+            "Solicitud": "={{ [ $('10 - Airtable - Crear Solicitud').item.json.id ] }}",
+            "Fecha de inicio": "={{ $now.toISO() }}",
+            "Fecha de finalización": "={{ $now.toISO() }}",
+            "Resultado": "Éxito",
+            "Tokens de entrada": 0,
+            "Tokens de salida": 0,
+            "Costo estimado USD": 0,
+            "Duración en segundos": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ejecución ID",
+              "displayName": "Ejecución ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Solicitud",
+              "displayName": "Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de inicio",
+              "displayName": "Fecha de inicio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de finalización",
+              "displayName": "Fecha de finalización",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resultado",
+              "displayName": "Resultado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "En curso",
+                  "value": "En curso"
+                },
+                {
+                  "name": "Éxito",
+                  "value": "Éxito"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Nodo del error",
+              "displayName": "Nodo del error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Código de error",
+              "displayName": "Código de error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje de error sanitizado",
+              "displayName": "Mensaje de error sanitizado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tokens de entrada",
+              "displayName": "Tokens de entrada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tokens de salida",
+              "displayName": "Tokens de salida",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Costo estimado USD",
+              "displayName": "Costo estimado USD",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duración en segundos",
+              "displayName": "Duración en segundos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "8fcee156-9efe-4edb-ad2f-004b5984a0e8",
+      "name": "18b - Airtable - Ejecución Éxito",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        4352,
+        192
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_EJECUCIONES",
+          "mode": "list",
+          "cachedResultName": "Ejecuciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ejecución ID": "={{ $json.ejecucion_id }}",
+            "Fecha de inicio": "={{ $json.started_at }}",
+            "Fecha de finalización": "={{ $json.finished_at }}",
+            "Resultado": "Error",
+            "Nodo del error": "={{ $json.error_node }}",
+            "Mensaje de error sanitizado": "={{ $json.error_message }}",
+            "Tokens de entrada": 0,
+            "Tokens de salida": 0,
+            "Costo estimado USD": 0,
+            "Duración en segundos": 0
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Ejecución ID",
+              "displayName": "Ejecución ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Solicitud",
+              "displayName": "Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de inicio",
+              "displayName": "Fecha de inicio",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de finalización",
+              "displayName": "Fecha de finalización",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resultado",
+              "displayName": "Resultado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "En curso",
+                  "value": "En curso"
+                },
+                {
+                  "name": "Éxito",
+                  "value": "Éxito"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Nodo del error",
+              "displayName": "Nodo del error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Código de error",
+              "displayName": "Código de error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje de error sanitizado",
+              "displayName": "Mensaje de error sanitizado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tokens de entrada",
+              "displayName": "Tokens de entrada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Tokens de salida",
+              "displayName": "Tokens de salida",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Costo estimado USD",
+              "displayName": "Costo estimado USD",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Duración en segundos",
+              "displayName": "Duración en segundos",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {
+          "typecast": true
+        }
+      },
+      "id": "d99e90de-63ac-44e3-8c6d-ef6cab035ddf",
+      "name": "20 - Airtable - Ejecución Error",
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        4704,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "responsable-interno@example.com",
+        "subject": "=Mecaunt PayFlow IA - Error en {{ $('19 - Set - Normalizar error').item.json.error_node }}",
+        "emailType": "text",
+        "message": "=Ocurrió un error durante el procesamiento de una solicitud de pago.\n\nNodo: {{ $('19 - Set - Normalizar error').item.json.error_node }}\nMensaje: {{ $('19 - Set - Normalizar error').item.json.error_message }}",
+        "options": {}
+      },
+      "id": "1dfc08dd-35b9-48f3-9c6f-7f129614a43e",
+      "name": "21 - Gmail - Notificar error interno",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4928,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "AIRTABLE_BASE_ID",
+          "mode": "list",
+          "cachedResultName": "Mecaunt PayFlow IA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "AIRTABLE_TABLE_APROBACIONES",
+          "mode": "list",
+          "cachedResultName": "Aprobaciones"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Token utilizado": "={{ true }}",
+            "id": "={{ $('13 - Airtable - Crear Aprobación').item.json.id }}",
+            "Decisión": "={{ $('15 - Code - Interpretar decisión').item.json.decision }}",
+            "Fecha de decisión": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Aprobación ID",
+              "displayName": "Aprobación ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Solicitud",
+              "displayName": "Solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Responsable",
+              "displayName": "Responsable",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Decisión",
+              "displayName": "Decisión",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Aprobar",
+                  "value": "Aprobar"
+                },
+                {
+                  "name": "Rechazar",
+                  "value": "Rechazar"
+                },
+                {
+                  "name": "Corregir",
+                  "value": "Corregir"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Comentario",
+              "displayName": "Comentario",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de solicitud",
+              "displayName": "Fecha de solicitud",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha de decisión",
+              "displayName": "Fecha de decisión",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token de aprobación",
+              "displayName": "Token de aprobación",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Token utilizado",
+              "displayName": "Token utilizado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        3536,
+        240
+      ],
+      "id": "b32ad222-ed6f-4ed3-8e2e-927d208e2a15",
+      "name": "15b - Airtable - Actualizar Aprobación",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('05 - Airtable - Buscar Empresa').item.json.fields['Responsable interno'] }}",
+        "subject": "={{   'PayFlow finalizado - ' +   $('05 - Airtable - Buscar Empresa').item.json.fields.Nombre +   ' - ' +   $('15 - Code - Interpretar decisión').item.json.estado_final }}",
+        "message": "={{   'La solicitud de pago terminó de procesarse.\\n\\n' +   'Empresa: ' +   $('05 - Airtable - Buscar Empresa').item.json.fields.Nombre +   '\\n' +   'Período: ' +   $('08 - Code - Validar items').item.json.periodo +   '\\n' +   'Decisión: ' +   $('15 - Code - Interpretar decisión').item.json.decision +   '\\n' +   'Estado final: ' +   $('15 - Code - Interpretar decisión').item.json.estado_final +   '\\n' +   'Total: ' +   $('08 - Code - Validar items').item.json.items     .reduce((total, item) => total + item.importe, 0) +   ' ' +   $('08 - Code - Validar items').item.json.items[0].moneda +   '\\n\\n' +   (     $('15 - Code - Interpretar decisión').item.json.aprobado       ? 'El aviso fue enviado correctamente al cliente.'       : 'No se envió ningún aviso al cliente.'   ) +   '\\n\\nID de ejecución n8n: ' +   $execution.id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4560,
+        192
+      ],
+      "id": "e7244460-25fb-4657-ba6b-94cf07bfcd61",
+      "name": "18c - Gmail - Confirmar al responsable",
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "01 - Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "02 - Set - Normalizar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Set - Normalizar": {
+      "main": [
+        [
+          {
+            "node": "03 - Airtable - Buscar Message ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "03 - Airtable - Buscar Message ID": {
+      "main": [
+        [
+          {
+            "node": "04 - IF - Duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "19 - Set - Normalizar error": {
+      "main": [
+        [
+          {
+            "node": "20 - Airtable - Ejecución Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "04 - IF - Duplicado": {
+      "main": [
+        [],
+        [
+          {
+            "node": "05 - Airtable - Buscar Empresa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "05 - Airtable - Buscar Empresa": {
+      "main": [
+        [
+          {
+            "node": "06 - IF - Empresa encontrada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "06 - IF - Empresa encontrada": {
+      "main": [
+        [
+          {
+            "node": "07 - OpenAI - Extraer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "07 - OpenAI - Extraer": {
+      "main": [
+        [
+          {
+            "node": "08 - Code - Validar items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "08 - Code - Validar items": {
+      "main": [
+        [
+          {
+            "node": "09 - IF - Datos completos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "09 - IF - Datos completos": {
+      "main": [
+        [
+          {
+            "node": "10 - Airtable - Crear Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10 - Airtable - Crear Solicitud": {
+      "main": [
+        [
+          {
+            "node": "10b - Set - Preparar items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "10b - Set - Preparar items": {
+      "main": [
+        [
+          {
+            "node": "11 - Split Out - Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "11 - Split Out - Items": {
+      "main": [
+        [
+          {
+            "node": "12 - Airtable - Crear ItemsPago",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "12 - Airtable - Crear ItemsPago": {
+      "main": [
+        [
+          {
+            "node": "13 - Airtable - Crear Aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "13 - Airtable - Crear Aprobación": {
+      "main": [
+        [
+          {
+            "node": "14 - Gmail - Send and Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "14 - Gmail - Send and Wait": {
+      "main": [
+        [
+          {
+            "node": "15 - Code - Interpretar decisión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15 - Code - Interpretar decisión": {
+      "main": [
+        [
+          {
+            "node": "15b - Airtable - Actualizar Aprobación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "16 - IF - Aprobada": {
+      "main": [
+        [
+          {
+            "node": "17 - Gmail - Aviso al cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "18 - Airtable - Actualizar Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "17 - Gmail - Aviso al cliente": {
+      "main": [
+        [
+          {
+            "node": "18 - Airtable - Actualizar Solicitud",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18 - Airtable - Actualizar Solicitud": {
+      "main": [
+        [
+          {
+            "node": "18b - Airtable - Ejecución Éxito",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "18b - Airtable - Ejecución Éxito": {
+      "main": [
+        [
+          {
+            "node": "18c - Gmail - Confirmar al responsable",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "20 - Airtable - Ejecución Error": {
+      "main": [
+        [
+          {
+            "node": "21 - Gmail - Notificar error interno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "15b - Airtable - Actualizar Aprobación": {
+      "main": [
+        [
+          {
+            "node": "16 - IF - Aprobada",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "19 - Set - Normalizar error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

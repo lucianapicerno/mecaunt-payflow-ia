@@ -1,0 +1,22 @@
+# Contenido de la entrega
+
+- `README.md`
+- `CHECKLIST_ENTREGA.md`
+- `docs/Entrega_Final_Mecaunt_PayFlow_IA.pdf`
+- `docs/diagrama-arquitectura.png`
+- `docs/diagrama-arquitectura.svg`
+- `docs/modelo-datos.png`
+- `evidencias/01_workflow_completo.png`
+- `evidencias/02_workflow_camino_aprobado.png`
+- `evidencias/03_email_aprobacion.png`
+- `evidencias/04_formulario_hitl.png`
+- `evidencias/05_confirmacion_responsable.png`
+- `evidencias/06_email_cliente.png`
+- `evidencias/07_rechazo_humano.png`
+- `evidencias/08_ruta_error.png`
+- `evidencias/09_dashboard_kpis.png`
+- `links/enlaces-publicos.md`
+- `tests/resultados-pruebas.md`
+- `video/guion-demo-3-min.md`
+- `workflow/CONFIGURACION.md`
+- `workflow/mecaunt-payflow-final-sanitizado.json`
