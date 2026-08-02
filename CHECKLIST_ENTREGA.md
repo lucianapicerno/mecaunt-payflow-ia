@@ -11,14 +11,7 @@
 - [x] Evidencias de pruebas.
 - [x] Shared View pública de KPI.
 - [x] Vista pública de solicitudes.
-
-## Único paso pendiente: video demo
-
-1. Grabar un video de aproximadamente 3 minutos siguiendo `video/guion-demo-3-min.md`.
-2. Subirlo a Google Drive, YouTube no listado o Loom.
-3. Verificar que el enlace abra sin solicitar permisos especiales.
-4. Reemplazar `PENDIENTE` en `links/enlaces-publicos.md`.
-5. Reemplazar el texto pendiente del video en `README.md`.
+- [x] Video demo
 
 ## Publicación en GitHub
 
